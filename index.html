@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="bg-gray-100 flex justify-center items-center min-h-screen">
+
+  <main class="app">
+    <section class="canvas">
+      <div class="grid">
+        <aside class="form-panel">
+          <h2 class="panel-title">Contact Details</h2>
+          <div>
+            <input id="name" type="text" class="input" placeholder="Enter name" />
+          </div>
+          <div>
+            <input id="address" type="tel" class="input" placeholder="Phone Number" />
+          </div>
+          
+          <div class="btn-row">
+            <button id="saveBtn" class="btn" onclick="addContact()">Add Contact</button>
+            <button class="btn btn-outline" onclick="cancelEdit()">Cancel</button>
+          </div>
+        </aside>
+
+        <ul id="result"></ul>
+    </section>
+  </main>
+
+  <script>
+    let editingLi = null; // Track the <li> being edited
+
+    function addContact(){
+      let num = document.getElementById('address').value;
+      let Pname = document.getElementById('name').value;
+      let result = document.getElementById('result');
+      let saveBtn = document.getElementById('saveBtn');
+
+      if(num === '' || Pname === ""){
+        alert('Please enter name and number');
+      } else {
+        if(editingLi){
+          // Update existing contact
+          editingLi.innerHTML = `${Pname}, ${num} 
+            <button onclick="editBtn(this)">Edit</button>
+            <button onclick="deleteBtn(this)">Delete</button>`;
+          
+          editingLi = null; // Reset
+          saveBtn.textContent = "Add Contact"; // Back to add mode
+        } else {
+          // Add new contact
+          let li = document.createElement('li');
+          li.innerHTML = `${Pname}, ${num} 
+            <button onclick="editBtn(this)">Edit</button>
+            <button onclick="deleteBtn(this)">Delete</button>`;
+          result.appendChild(li);
+        }
+
+        // Clear input fields
+        document.getElementById('name').value = "";
+        document.getElementById('address').value = "";
+      }
+    }
+
+    function deleteBtn(button){
+      let li = button.closest('li');
+      li.remove();
+    }
+
+    function editBtn(button){
+      let li = button.closest('li');
+      let text = li.firstChild.textContent.trim();
+      let [Pname, num] = text.split(",");
+
+      document.getElementById('name').value = Pname.trim();
+      document.getElementById('address').value = num.trim();
+
+      editingLi = li; 
+      document.getElementById('saveBtn').textContent = "Update Contact"; // Change button text
+    }
+
+    function cancelEdit(){
+      document.getElementById('name').value = "";
+      document.getElementById('address').value = "";
+      editingLi = null; // Reset
+      document.getElementById('saveBtn').textContent = "Add Contact"; // Reset button
+    }
+  </script>
+
+</body>
+</html>
